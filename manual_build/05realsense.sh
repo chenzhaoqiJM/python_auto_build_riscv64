@@ -41,7 +41,7 @@ detect_auditwheel_plat() {
 
 check_build_version
 ensure_uv
-uv python install "$BUILD_FOR_VERSION"
+select_uv_build_python
 
 if [ $# -lt 2 ]; then
     echo "❌ 用法: BUILD_FOR_VERSION=3.14 $0 <librealsense_git_url> <version>"
@@ -108,7 +108,8 @@ prepare_source() {
 prepare_venv() {
     echo "🐍 Preparing Python build env"
     rm -rf "$VENV_DIR"
-    uv venv "$VENV_DIR" --python="$BUILD_FOR_VERSION"
+    uv venv "$VENV_DIR" --python="$UV_BUILD_PYTHON"
+    python_matches_build_version "$VENV_DIR/bin/python" "$BUILD_FOR_VERSION"
     # shellcheck source=/dev/null
     source "$VENV_DIR/bin/activate"
     uv pip install pip -U
